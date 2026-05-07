@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rock Paper Scissors</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    .choice { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .choice:hover { transform: scale(1.15) rotate(8deg); }
+    .choice:active { transform: scale(0.9); }
+    .shake { animation: shake 0.5s; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .result-pop { animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    @keyframes popIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-gray-950 to-black text-white min-h-screen flex items-center justify-center">
+
+  <div class="max-w-lg w-full p-8">
+    <h1 class="text-6xl font-bold text-center mb-2 tracking-tighter">ROCK PAPER SCISSORS</h1>
+    <p class="text-center text-emerald-400 mb-10">First to 5 wins</p>
+
+    <div class="flex justify-between mb-12">
+      <div class="text-center">
+        <p class="text-gray-400">YOU</p>
+        <p id="player-score" class="text-6xl font-bold text-emerald-400">0</p>
+      </div>
+      <div class="text-7xl opacity-30">VS</div>
+      <div class="text-center">
+        <p class="text-gray-400">CPU</p>
+        <p id="computer-score" class="text-6xl font-bold text-red-400">0</p>
+      </div>
+    </div>
+
+    <div id="result" class="h-24 text-center text-3xl font-medium mb-10 result-pop"></div>
+
+    <!-- Choices -->
+    <div class="grid grid-cols-3 gap-6">
+      <button onclick="play('rock')" class="choice bg-gray-900 hover:bg-amber-900 rounded-3xl p-10 text-7xl">✊</button>
+      <button onclick="play('paper')" class="choice bg-gray-900 hover:bg-blue-900 rounded-3xl p-10 text-7xl">✋</button>
+      <button onclick="play('scissors')" class="choice bg-gray-900 hover:bg-red-900 rounded-3xl p-10 text-7xl">✌️</button>
+    </div>
+
+    <div class="text-center mt-10">
+      <button onclick="resetGame()" class="px-8 py-3 bg-gray-800 hover:bg-gray-700 rounded-2xl">
+        Reset Game
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let playerScore = 0, computerScore = 0;
+
+    function getComputerChoice() {
+      const choices = ['rock', 'paper', 'scissors'];
+      return choices[Math.floor(Math.random() * 3)];
+    }
+
+    function play(playerChoice) {
+      const computerChoice = getComputerChoice();
+      let result = "";
+
+      if (playerChoice === computerChoice) {
+        result = "DRAW!";
+      } else if (
+        (playerChoice === "rock" && computerChoice === "scissors") ||
+        (playerChoice === "paper" && computerChoice === "rock") ||
+        (playerChoice === "scissors" && computerChoice === "paper")
+      ) {
+        playerScore++;
+        result = "YOU WIN! 🔥";
+      } else {
+        computerScore++;
+        result = "YOU LOSE 😢";
+      }
+
+      // Update scores
+      document.getElementById("player-score").textContent = playerScore;
+      document.getElementById("computer-score").textContent = computerScore;
+
+      // Show result with animation
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = `
+        <span class="block text-4xl mb-2">${playerChoice.toUpperCase()} vs ${computerChoice.toUpperCase()}</span>
+        <span class="text-5xl">${result}</span>
+      `;
+
+      // Win condition
+      if (playerScore >= 5) {
+        resultDiv.innerHTML += `<p class="text-emerald-400 text-3xl mt-4">🎉 YOU WON THE GAME!</p>`;
+        setTimeout(resetGame, 2500);
+      } else if (computerScore >= 5) {
+        resultDiv.innerHTML += `<p class="text-red-400 text-3xl mt-4">💀 COMPUTER WON</p>`;
+        setTimeout(resetGame, 2500);
+      }
+    }
+
+    function resetGame() {
+      playerScore = 0;
+      computerScore = 0;
+      document.getElementById("player-score").textContent = "0";
+      document.getElementById("computer-score").textContent = "0";
+      document.getElementById("result").innerHTML = "";
+    }
+  </script>
+</body>
+</html>
